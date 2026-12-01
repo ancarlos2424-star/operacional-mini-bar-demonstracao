@@ -1,0 +1,22 @@
+name: Validação de permissões
+on:
+  pull_request:
+    branches: [teste-supabase]
+  push:
+    branches: [fix/central-permissions-review]
+jobs:
+  authorization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar dependências de teste
+        run: npm install --no-audit --no-fund
+      - name: Validar sintaxe do servidor e política
+        run: |
+          node --check server.js
+          node --check permissions.js
+      - name: Executar testes internos de autorização
+        run: node --test test/*.test.js
