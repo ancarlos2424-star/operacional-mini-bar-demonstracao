@@ -68,10 +68,11 @@ function ensureMatrix(settings) {
   return m;
 }
 function isOwner(user, state) {
-  return !!user && user.active!==false && (
-    (Number(state?.settings?.ownerUserId)>0 && Number(user.id)===Number(state.settings.ownerUserId)) ||
-    user.isOwner===true
-  );
+  if (!user || user.active===false) return false;
+  const configured=Number(state?.settings?.ownerUserId);
+  if (configured>0) return Number(user.id)===configured;
+  // Transitional fallback until startup pins the sole owner in persisted state.
+  return user.isOwner===true;
 }
 function effectivePermissions(state,user) {
   if (!user || user.active===false) return {};
