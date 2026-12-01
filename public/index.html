@@ -98,7 +98,7 @@ async function configView(){const pa=state.settings?.floorAssignments||{};let it
 async function permissionView(){
  const [policy,accounts]=await Promise.all([api('/api/admin/permissions'),api('/api/admin/users')]);
  const caps=policy.capabilities, sectors=policy.sectors, matrix=policy.matrix;
- const select='<select id="accessTarget" onchange="render()">'+sectors.map(s=>'<option value="sector:'+esc(s)+'" '+(window.__accessTarget==='sector:'+s?'selected':'')+'>'+esc(s)+'</option>').join('')+accounts.filter(u=>!u.isOwner&&u.id!==policy.ownerUserId).map(u=>'<option value="user:'+u.id+'" '+(window.__accessTarget==='user:'+u.id?'selected':'')+'>Usuário: '+esc(u.name)+' ('+esc(u.sector)+')</option>').join('')+'</select>';
+ const select='<select id="accessTarget" onchange="window.__accessTarget=this.value;render()">'+sectors.map(s=>'<option value="sector:'+esc(s)+'" '+(window.__accessTarget==='sector:'+s?'selected':'')+'>'+esc(s)+'</option>').join('')+accounts.filter(u=>!u.isOwner&&u.id!==policy.ownerUserId).map(u=>'<option value="user:'+u.id+'" '+(window.__accessTarget==='user:'+u.id?'selected':'')+'>Usuário: '+esc(u.name)+' ('+esc(u.sector)+')</option>').join('')+'</select>';
  const choice=window.__accessTarget||'sector:'+sectors[0],parts=choice.split(':'),kind=parts[0],key=parts.slice(1).join(':');
  const settings=kind==='user'?matrix.users[key]||{}:matrix.sectors[key]||{};
  const inherited=kind==='user'?(matrix.sectors[accounts.find(u=>String(u.id)===key)?.sector]||{}):{};
@@ -113,7 +113,7 @@ async function savePermissions(){
  const choice=$('accessTarget').value;const [kind,...pieces]=choice.split(':');const key=pieces.join(':');
  const grants={};document.querySelectorAll('.permissionChoice').forEach(el=>{grants[el.dataset.cap]=el.value==='yes'?true:el.value==='no'?false:null;});
  try{
-  await api('/api/admin/permissions',{method:'PATCH',body:JSON.stringify({...kind==='user'?{userId:Number(key)}:{sector:key},grants})});
+  await api('/api/admin/permissions',{method:'PATCH',body:JSON.stringify({...(kind==='user'?{userId:Number(key)}:{sector:key}),grants})});
   window.__accessTarget=choice;toast('Permissões salvas e aplicadas');render();
  }catch(e){toast(e.message);}
 }
